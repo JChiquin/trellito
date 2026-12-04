@@ -41,6 +41,15 @@
   let draggedCardId = null;
 
   const boardElement = document.getElementById('board');
+  const announcerElement = document.getElementById('sr-announcer');
+
+  function announce(message) {
+    if (!announcerElement) return;
+    announcerElement.textContent = '';
+    requestAnimationFrame(() => {
+      announcerElement.textContent = message;
+    });
+  }
 
   function cloneDefaultBoard() {
     return JSON.parse(JSON.stringify(DEFAULT_BOARD));
@@ -118,6 +127,7 @@
     activeComposerColumnId = null;
     saveBoardState();
     renderBoard();
+    announce(`Tarjeta añadida a ${targetColumn.title}`);
   }
 
   function moveCardToTop(cardId, targetColumnId) {
@@ -140,13 +150,47 @@
     targetColumn.cards.unshift(movedCard);
     saveBoardState();
     renderBoard();
+    announce(`Tarjeta movida a ${targetColumn.title}`);
   }
 
-  function createCardElement(card) {
+  function createCardElement(card, columnIndex) {
     const cardEl = document.createElement('article');
     cardEl.className = 'card';
     cardEl.draggable = true;
-    cardEl.textContent = card.title;
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'card-title';
+    titleEl.textContent = card.title;
+    cardEl.appendChild(titleEl);
+
+    const actionsEl = document.createElement('div');
+    actionsEl.className = 'card-actions';
+
+    if (columnIndex > 0) {
+      const prevCol = boardState.columns[columnIndex - 1];
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'card-move-btn';
+      prevBtn.textContent = '←';
+      prevBtn.setAttribute('aria-label', `Mover "${card.title}" a ${prevCol.title}`);
+      prevBtn.title = `Mover a ${prevCol.title}`;
+      prevBtn.addEventListener('click', () => moveCardToTop(card.id, prevCol.id));
+      actionsEl.appendChild(prevBtn);
+    }
+
+    if (columnIndex < boardState.columns.length - 1) {
+      const nextCol = boardState.columns[columnIndex + 1];
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'card-move-btn';
+      nextBtn.textContent = '→';
+      nextBtn.setAttribute('aria-label', `Mover "${card.title}" a ${nextCol.title}`);
+      nextBtn.title = `Mover a ${nextCol.title}`;
+      nextBtn.addEventListener('click', () => moveCardToTop(card.id, nextCol.id));
+      actionsEl.appendChild(nextBtn);
+    }
+
+    cardEl.appendChild(actionsEl);
 
     cardEl.addEventListener('dragstart', (event) => {
       draggedCardId = card.id;
@@ -173,6 +217,7 @@
     textareaEl.className = 'card-composer-input';
     textareaEl.rows = 2;
     textareaEl.placeholder = 'Escribe un título para esta tarjeta...';
+    textareaEl.setAttribute('aria-label', 'Título de la tarjeta');
 
     const actionsEl = document.createElement('div');
     actionsEl.className = 'card-composer-actions';
@@ -216,10 +261,12 @@
     return formEl;
   }
 
-  function createColumnElement(column) {
+  function createColumnElement(column, columnIndex) {
     const columnEl = document.createElement('section');
     columnEl.className = 'column';
     columnEl.dataset.columnId = column.id;
+    const titleId = `column-title-${column.id}`;
+    columnEl.setAttribute('aria-labelledby', titleId);
 
     columnEl.addEventListener('dragover', (event) => {
       event.preventDefault();
@@ -244,10 +291,22 @@
       }
     });
 
+    const headerEl = document.createElement('div');
+    headerEl.className = 'column-header';
+
     const titleEl = document.createElement('h2');
+    titleEl.id = titleId;
     titleEl.className = 'column-title';
     titleEl.textContent = column.title;
-    columnEl.appendChild(titleEl);
+
+    const countEl = document.createElement('span');
+    countEl.className = 'column-count';
+    countEl.textContent = String(column.cards.length);
+    countEl.setAttribute('aria-label', `${column.cards.length} tarjetas`);
+
+    headerEl.appendChild(titleEl);
+    headerEl.appendChild(countEl);
+    columnEl.appendChild(headerEl);
 
     const listEl = document.createElement('div');
     listEl.className = 'card-list';
@@ -259,7 +318,7 @@
       listEl.appendChild(emptyEl);
     } else {
       column.cards.forEach((card) => {
-        listEl.appendChild(createCardElement(card));
+        listEl.appendChild(createCardElement(card, columnIndex));
       });
     }
 
@@ -284,8 +343,8 @@
 
   function renderBoard() {
     boardElement.innerHTML = '';
-    boardState.columns.forEach((column) => {
-      boardElement.appendChild(createColumnElement(column));
+    boardState.columns.forEach((column, columnIndex) => {
+      boardElement.appendChild(createColumnElement(column, columnIndex));
     });
   }
 

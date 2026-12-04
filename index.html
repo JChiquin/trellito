@@ -3,7 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trellito</title>
+  <title>Trellito — Tablero Kanban minimalista</title>
+  <meta
+    name="description"
+    content="Trellito es un tablero Kanban minimalista en español para organizar tareas por columnas con guardado automático en el navegador."
+  />
+  <meta name="theme-color" content="#026aa7" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Trellito — Tablero Kanban minimalista" />
+  <meta
+    property="og:description"
+    content="Organiza tus tareas en columnas Kanban de forma rápida, ligera y sin registro."
+  />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Trellito — Tablero Kanban minimalista" />
+  <meta
+    name="twitter:description"
+    content="Organiza tus tareas en columnas Kanban de forma rápida, ligera y sin registro."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23026aa7'/%3E%3Crect x='6' y='6' width='8' height='18' rx='2' fill='%23ffffff'/%3E%3Crect x='18' y='6' width='8' height='12' rx='2' fill='%23ffffff'/%3E%3C/svg%3E"
+  />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Trellito",
+      "description": "Tablero Kanban minimalista para organizar tareas en columnas con persistencia local.",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "es"
+    }
+  </script>
   <link rel="stylesheet" href="styles.css" />
   <script defer src="app.js"></script>
 </head>
@@ -17,5 +51,6 @@
   </header>
 
   <main id="board" class="board" aria-label="Tablero Kanban"></main>
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
