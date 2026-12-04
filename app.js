@@ -27,6 +27,11 @@
         cards: [
           { id: 'sample-4', title: 'Crear proyecto inicial' }
         ]
+      },
+      {
+        id: 'archived',
+        title: 'Archivados',
+        cards: []
       }
     ]
   };
@@ -46,7 +51,7 @@
       data &&
       typeof data === 'object' &&
       Array.isArray(data.columns) &&
-      data.columns.length === 3 &&
+      (data.columns.length === 3 || data.columns.length === 4) &&
       data.columns.every(
         (col) =>
           col &&
@@ -67,6 +72,14 @@
       }
       const parsed = JSON.parse(raw);
       if (isValidBoardState(parsed)) {
+        if (!parsed.columns.some((col) => col.id === 'archived')) {
+          parsed.columns.push({
+            id: 'archived',
+            title: 'Archivados',
+            cards: []
+          });
+          saveBoardState(parsed);
+        }
         return parsed;
       }
     } catch {

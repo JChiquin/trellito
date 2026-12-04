@@ -75,10 +75,10 @@ body {
   flex: 1;
   padding: 20px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(260px, 1fr));
+  grid-template-columns: repeat(4, minmax(240px, 1fr));
   gap: 16px;
   align-items: start;
-  max-width: 1280px;
+  max-width: 1360px;
   width: 100%;
   margin: 0 auto;
 }
@@ -226,7 +226,7 @@ body {
   color: var(--text-primary);
 }
 
-@media (max-width: 840px) {
+@media (max-width: 1040px) {
   .board {
     grid-template-columns: 1fr;
     padding: 14px;
